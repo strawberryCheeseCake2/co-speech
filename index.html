@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Co-Speech Sketch</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Co-Speech Sketch</h1>
+      <div class="status">
+        <span id="camStatus" class="chip">camera off</span>
+        <span id="micStatus" class="chip">mic off</span>
+        <span class="meter"><i id="micLevel"></i></span>
+        <span id="modelStatus" class="chip dim"></span>
+      </div>
+      <div class="controls">
+        <button id="autoBtn" class="toggle on" title="Generate automatically when you pause after speaking">Auto</button>
+        <label title="Silence after your last word before an automatic turn">pause <input id="pause" type="range" min="200" max="3000" step="100" value="900" /><span id="pauseVal">0.9s</span></label>
+        <label title="How far above the room noise your voice must be">mic <input id="sens" type="range" min="4" max="24" step="1" value="12" /></label>
+        <label class="mix" title="Canvas opacity: 100 = canvas only, 0 = camera only (the camera is underneath)">canvas <input id="mix" type="range" min="0" max="100" value="75" /></label>
+        <button id="camBtn" class="toggle on" title="C: pause / resume the camera" disabled>Cam ⏸</button>
+        <button id="micBtn" class="toggle on" title="M: pause / resume the microphone" disabled>Mic ⏸</button>
+        <button id="goBtn" class="primary" title="Space">Generate ␣</button>
+        <button id="discardBtn" title="Esc: throw away what you said/gestured since the last turn">Discard</button>
+        <button id="newBtn" title="X: clear to an empty canvas (the previous sketch stays in History)">Clear</button>
+        <button id="stopBtn" disabled>Stop</button>
+      </div>
+    </header>
+    <main>
+      <section class="left">
+        <div id="stage">
+          <video id="video" playsinline muted></video>
+          <div id="sketch"></div>
+          <canvas id="overlay" width="800" height="600"></canvas>
+          <div id="startPane">
+            <button id="startBtn" class="primary big">Start camera &amp; microphone</button>
+            <p>손을 캔버스 위에 보이게 두고, 말하면서 제스처하세요.<br />핀치(엄지+검지)로 허공에 그리면 선이 되고, 가리키기·양손 간격·움직임도 읽습니다.</p>
+          </div>
+          <div id="genBadge" hidden></div>
+          <div id="modeBanner" hidden></div>
+        </div>
+        <div id="modeBar"></div>
+        <canvas id="timeline" height="96"></canvas>
+        <div id="live" class="transcript"></div>
+      </section>
+      <section class="right">
+        <nav class="tabs">
+          <button data-tab="code" class="on">Code</button>
+          <button data-tab="prompt">Prompt</button>
+          <button data-tab="modes">Modes</button>
+          <button data-tab="history">History</button>
+        </nav>
+        <div class="panel" data-panel="code">
+          <div id="note" class="note"></div>
+          <textarea id="code" spellcheck="false" placeholder="// The generated p5.js sketch appears here. Edit it and press ⌘/Ctrl+Enter to run."></textarea>
+          <div class="row"><button id="runBtn">Run ⌘⏎</button><span id="genStatus" class="dim"></span></div>
+          <div id="errorBox" class="error" hidden></div>
+        </div>
+        <div class="panel" data-panel="prompt" hidden>
+          <img id="promptImg" alt="" />
+          <pre id="promptText" class="dim">No turn yet.</pre>
+        </div>
+        <div class="panel" data-panel="modes" hidden>
+          <div class="row"><button id="newModeBtn" class="primary">+ New mode</button><span class="dim">1–9 perform · 0 sketch · Esc stop</span></div>
+          <pre id="modeStream" class="modeStream" hidden></pre>
+          <ol id="modeList"></ol>
+        </div>
+        <div class="panel" data-panel="history" hidden>
+          <ol id="history"></ol>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
